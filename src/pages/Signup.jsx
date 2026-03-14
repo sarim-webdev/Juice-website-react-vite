@@ -15,6 +15,8 @@ const Signup = () => {
     confirmPassword: ''
   });
   const [errors, setErrors] = useState({});
+  const [signupSuccess, setSignupSuccess] = useState(false);
+  const [apiError, setApiError] = useState('');
 
   const validateForm = () => {
     const newErrors = {};
@@ -48,8 +50,31 @@ const Signup = () => {
     
     if (Object.keys(newErrors).length === 0) {
       const success = signup(formData.name, formData.email, formData.password);
+      
       if (success) {
-        navigate('/products');
+        // Show success message
+        setSignupSuccess(true);
+        setApiError('');
+        
+        // Clear form
+        setFormData({
+          name: '',
+          email: '',
+          password: '',
+          confirmPassword: ''
+        });
+        
+        // Redirect to login page after 2 seconds
+        setTimeout(() => {
+          navigate('/login', { 
+            state: { 
+              message: 'Account created successfully! Please login with your credentials.',
+              email: formData.email 
+            } 
+          });
+        }, 2000);
+      } else {
+        setApiError('Email already exists. Please use a different email or login.');
       }
     } else {
       setErrors(newErrors);
@@ -67,19 +92,31 @@ const Signup = () => {
         [e.target.name]: ''
       });
     }
+    // Clear API error when user starts typing
+    if (apiError) {
+      setApiError('');
+    }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-orange-50 via-yellow-50 to-green-50">
+      {/* Background decorative elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-orange-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-yellow-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+      </div>
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="max-w-md w-full"
+        className="max-w-md w-full relative z-10"
       >
-        <div className="bg-white rounded-2xl shadow-2xl p-8">
+        <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-2xl p-8">
           <div className="text-center mb-8">
             <div className="flex justify-center mb-4">
-              <GiOrangeSlice className="text-5xl text-orange-500" />
+              <div className="p-3 bg-gradient-to-br from-orange-400 to-orange-500 rounded-2xl shadow-lg">
+                <GiOrangeSlice className="text-4xl text-white" />
+              </div>
             </div>
             <h2 className="text-3xl font-bold text-gray-800 mb-2">
               Create Account
@@ -88,6 +125,33 @@ const Signup = () => {
               Join us and start enjoying fresh juices
             </p>
           </div>
+
+          {/* Success Message */}
+          {signupSuccess && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-6 p-4 bg-green-100 border border-green-400 text-green-700 rounded-lg"
+            >
+              <p className="text-center font-medium">
+                ✓ Account created successfully!
+              </p>
+              <p className="text-center text-sm mt-1">
+                Redirecting to login page...
+              </p>
+            </motion.div>
+          )}
+
+          {/* API Error Message */}
+          {apiError && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-6 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg"
+            >
+              <p className="text-center">{apiError}</p>
+            </motion.div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
@@ -103,7 +167,8 @@ const Signup = () => {
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  className={`input-field pl-10 ${errors.name ? 'border-red-500' : ''}`}
+                  disabled={signupSuccess}
+                  className={`input-field pl-10 ${errors.name ? 'border-red-500' : ''} ${signupSuccess ? 'bg-gray-100' : ''}`}
                   placeholder="John Doe"
                 />
               </div>
@@ -125,7 +190,8 @@ const Signup = () => {
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className={`input-field pl-10 ${errors.email ? 'border-red-500' : ''}`}
+                  disabled={signupSuccess}
+                  className={`input-field pl-10 ${errors.email ? 'border-red-500' : ''} ${signupSuccess ? 'bg-gray-100' : ''}`}
                   placeholder="you@example.com"
                 />
               </div>
@@ -147,7 +213,8 @@ const Signup = () => {
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className={`input-field pl-10 ${errors.password ? 'border-red-500' : ''}`}
+                  disabled={signupSuccess}
+                  className={`input-field pl-10 ${errors.password ? 'border-red-500' : ''} ${signupSuccess ? 'bg-gray-100' : ''}`}
                   placeholder="••••••••"
                 />
               </div>
@@ -169,7 +236,8 @@ const Signup = () => {
                   name="confirmPassword"
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  className={`input-field pl-10 ${errors.confirmPassword ? 'border-red-500' : ''}`}
+                  disabled={signupSuccess}
+                  className={`input-field pl-10 ${errors.confirmPassword ? 'border-red-500' : ''} ${signupSuccess ? 'bg-gray-100' : ''}`}
                   placeholder="••••••••"
                 />
               </div>
@@ -184,6 +252,7 @@ const Signup = () => {
                 name="terms"
                 type="checkbox"
                 required
+                disabled={signupSuccess}
                 className="h-4 w-4 text-orange-500 focus:ring-orange-400 border-gray-300 rounded"
               />
               <label htmlFor="terms" className="ml-2 block text-sm text-gray-700">
@@ -196,9 +265,10 @@ const Signup = () => {
 
             <button
               type="submit"
-              className="w-full btn-primary py-3"
+              disabled={signupSuccess}
+              className={`w-full btn-primary py-3 ${signupSuccess ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
-              Sign Up
+              {signupSuccess ? 'Account Created!' : 'Sign Up'}
             </button>
 
             <p className="text-center text-sm text-gray-600">

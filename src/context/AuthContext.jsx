@@ -13,29 +13,48 @@ export const useAuth = () => {
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [users, setUsers] = useState([]); // Store registered users
 
   useEffect(() => {
     const savedUser = localStorage.getItem('user');
+    const savedUsers = localStorage.getItem('users');
+    
     if (savedUser) {
       setUser(JSON.parse(savedUser));
     }
+    
+    if (savedUsers) {
+      setUsers(JSON.parse(savedUsers));
+    }
+    
     setLoading(false);
   }, []);
 
   const login = (email, password) => {
-    // Simulate login - in real app, this would be an API call
-    const user = { email, name: email.split('@')[0] };
-    setUser(user);
-    localStorage.setItem('user', JSON.stringify(user));
-    return true;
+    // Check if user exists in registered users
+    const existingUser = users.find(u => u.email === email && u.password === password);
+    
+    if (existingUser) {
+      const user = { email, name: existingUser.name };
+      setUser(user);
+      localStorage.setItem('loggedInUser', JSON.stringify(user));
+      return true;
+    }
+    return false;
   };
 
   const signup = (name, email, password) => {
-    // Simulate signup - in real app, this would be an API call
-    const user = { email, name };
-    setUser(user);
-    localStorage.setItem('user', JSON.stringify(user));
-    return true;
+    // Check if user already exists
+    const userExists = users.some(u => u.email === email);
+    
+    if (!userExists) {
+      const newUser = { name, email, password };
+      const updatedUsers = [...users, newUser];
+      setUsers(updatedUsers);
+      localStorage.setItem('users', JSON.stringify(updatedUsers));
+      return true; // Signup successful
+    }
+    return false; // User already exists
   };
 
   const logout = () => {
