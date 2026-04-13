@@ -278,16 +278,6 @@ const Products = () => {
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
-
-        {/* Show count of products */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          className="text-center mt-8 text-gray-600"
-        >
-          Showing {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'}
-        </motion.div>
       </div>
     </div>
   );

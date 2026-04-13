@@ -65,16 +65,18 @@ const Navbar = () => {
 
           {/* Right Side Icons */}
           <div className="flex items-center space-x-4">
+            {/* Cart button with left margin */}
             <button
               onClick={toggleCart}
-              className="relative p-2 hover:bg-orange-100 rounded-full transition-colors"
+              className="relative p-2 hover:bg-orange-100 rounded-full transition-colors group ml-2 md:ml-4"
             >
-              <FaShoppingCart className="text-xl text-gray-700" />
+              {/* Cart icon size increased */}
+              <FaShoppingCart className="text-2xl md:text-2xl text-gray-700 transition-colors" />
               {getCartCount() > 0 && (
                 <motion.span
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
-                  className="absolute -top-1 -right-1 bg-orange-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold"
+                  className="absolute -top-1 -right-1 bg-orange-500 text-white text-xs md:text-sm w-5 h-5 md:w-6 md:h-6 rounded-full flex items-center justify-center font-bold"
                 >
                   {getCartCount()}
                 </motion.span>
